@@ -55,7 +55,7 @@ public class TechniqueSubRegistry {
             if(techniques.contains(technique)) return;
         }
         this.techniques.computeIfAbsent(fruitId, k -> new ArrayList<>()).add(technique);
-        TechRegistry.registerTechnique(fruitId, technique);
+        LogTechnique(technique, true);
     }
     /**
      * Retrieves all normal techniques (non-ultimate) for a specific fruit.
