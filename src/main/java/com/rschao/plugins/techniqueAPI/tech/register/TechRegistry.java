@@ -10,11 +10,12 @@ import java.util.logging.Logger;
 import com.rschao.plugins.techniqueAPI.TechAPI;
 import com.rschao.plugins.techniqueAPI.tech.Technique;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 public class TechRegistry {
     private static final Map<String, List<Technique>> fruitTechniques = new HashMap<>();
-
     private static final List<TechniqueSubRegistry> subRegistries = new ArrayList<>();
+    private static String openRegId;
     /**
      * Registers a technique for a specific fruit.
      * This method allows you to add a technique to a fruit's list of techniques.
@@ -22,6 +23,15 @@ public class TechRegistry {
      * @param technique the technique to be registered
      */
     public static void registerTechnique(String fruitId, Technique technique) {
+        TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
+        if (openRegistry == null) {
+            throw new IllegalStateException(
+                    "No TechniqueSubRegistry is currently open!"
+            );
+        } else if (!openRegId.equalsIgnoreCase("default")) {
+            openRegistry.registerTechnique(fruitId, technique);
+        }
+
         List<Technique> techniques = fruitTechniques.get(fruitId);
         if (techniques != null) {
             if(techniques.contains(technique)) return;
@@ -35,6 +45,14 @@ public class TechRegistry {
      * @return a list of normal techniques for the specified fruit
      */
     public static List<Technique> getNormalTechniques(String fruitId) {
+        TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
+        if (openRegistry == null) {
+            throw new IllegalStateException(
+                    "No TechniqueSubRegistry is currently open!"
+            );
+        } else if (!openRegId.equalsIgnoreCase("default")) {
+            return openRegistry.getNormalTechniques(fruitId);
+        }
         return fruitTechniques.getOrDefault(fruitId, List.of())
             .stream().filter(t -> !t.getMeta().isUltimate()).toList();
     }
@@ -45,6 +63,14 @@ public class TechRegistry {
      */
 
     public static List<Technique> getUltimateTechniques(String fruitId) {
+        TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
+        if (openRegistry == null) {
+            throw new IllegalStateException(
+                    "No TechniqueSubRegistry is currently open!"
+            );
+        } else if (!openRegId.equalsIgnoreCase("default")) {
+            return openRegistry.getUltimateTechniques(fruitId);
+        }
         return fruitTechniques.getOrDefault(fruitId, List.of())
             .stream().filter(t -> t.getMeta().isUltimate()).toList();
     }
@@ -55,6 +81,14 @@ public class TechRegistry {
      */
     //a method to get all techniques (normal and ultimates) from a fruit
     public static List<Technique> getAllTechniques(String fruitId) {
+        TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
+        if (openRegistry == null) {
+            throw new IllegalStateException(
+                    "No TechniqueSubRegistry is currently open!"
+            );
+        } else if (!openRegId.equalsIgnoreCase("default")) {
+            return openRegistry.getAllTechniques(fruitId);
+        }
         return fruitTechniques.getOrDefault(fruitId, List.of());
     }
     /**
@@ -64,6 +98,14 @@ public class TechRegistry {
      * @param technique the technique to be unregistered
      */
     public static void unregisterTechnique(String fruitId, Technique technique) {
+        TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
+        if (openRegistry == null) {
+            throw new IllegalStateException(
+                    "No TechniqueSubRegistry is currently open!"
+            );
+        } else if (!openRegId.equalsIgnoreCase("default")) {
+            openRegistry.unregisterTechnique(fruitId, technique);
+        }
         List<Technique> techniques = fruitTechniques.get(fruitId);
         if (techniques != null) {
             techniques.remove(technique);
@@ -72,6 +114,17 @@ public class TechRegistry {
                 LogTechnique(technique, false);
             }
         }
+    }
+    /**
+     * Retrieves the ID of the currently open registry.
+     * @return the ID of the open registry, or null if none is open
+     */
+    public static @Nullable String getOpenRegId() {
+        return openRegId;
+    }
+
+    protected static void setOpenRegId(String regId) {
+        openRegId = regId;
     }
 
     /**
@@ -209,13 +262,13 @@ public class TechRegistry {
         return new ArrayList<>(subRegistries);
     }
 
-    public static TechniqueSubRegistry getSubRegistry(String regId) {
+    public static @Nullable TechniqueSubRegistry getSubRegistry(String regId) {
         for (TechniqueSubRegistry subRegistry : subRegistries) {
             if (subRegistry.getRegId().equals(regId)) {
                 return subRegistry;
             }
         }
-        return empty();
+        return null;
     }
 
     public static TechniqueSubRegistry empty(){

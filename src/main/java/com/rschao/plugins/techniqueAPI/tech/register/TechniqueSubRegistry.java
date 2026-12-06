@@ -143,4 +143,20 @@ public class TechniqueSubRegistry {
         }
         return List.of();
     }
+    /**
+     * Opens the registry for the current sub-registry.
+     * This method sets the open registry ID in the TechRegistry to the current sub-registry's ID.
+     */
+    public void openRegistry() {
+        TechRegistry.setOpenRegId(regId);
+    }
+    /**
+     * Closes the registry for the current sub-registry.
+     * This method clears the open registry ID in the TechRegistry if it matches the current sub-registry's ID.
+     */
+    public void closeRegistry() {
+        if(TechRegistry.getOpenRegId() != null && TechRegistry.getOpenRegId().equals(regId)) {
+            TechRegistry.setOpenRegId(null);
+        }
+    }
 }
