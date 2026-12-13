@@ -9,6 +9,7 @@ com.rschao.plugins.techniqueAPI.tech.context
 com.rschao.plugins.techniqueAPI.tech.cooldown
 com.rschao.plugins.techniqueAPI.tech.feedback
 com.rschao.plugins.techniqueAPI.tech.register
+com.rschao.plugins.techniqueAPI.tech.register.event
 com.rschao.plugins.techniqueAPI.tech.selectors
 com.rschao.plugins.techniqueAPI.tech.test
 com.rschao.plugins.techniqueAPI.tech.util
