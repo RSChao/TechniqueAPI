@@ -5,6 +5,8 @@ import java.util.logging.Logger;
 
 import com.rschao.plugins.techniqueAPI.TechAPI;
 import com.rschao.plugins.techniqueAPI.tech.Technique;
+import com.rschao.plugins.techniqueAPI.tech.register.event.SubRegistryCloseEvent;
+import com.rschao.plugins.techniqueAPI.tech.register.event.SubRegistryCreateEvent;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
@@ -261,7 +263,10 @@ public class TechRegistry {
     }
 
     protected static void registerSubRegistry(TechniqueSubRegistry subRegistry) {
+        if(subRegistries.contains(subRegistry)) return;
         subRegistries.add(subRegistry);
+        SubRegistryCreateEvent event = new SubRegistryCreateEvent(subRegistry.getRegId());
+        TechAPI.INSTANCE.getServer().getPluginManager().callEvent(event);
     }
 
     public static List<TechniqueSubRegistry> getSubRegistries() {
@@ -279,6 +284,17 @@ public class TechRegistry {
 
     public static TechniqueSubRegistry empty(){
         return new TechniqueSubRegistry("empty", null, null, false, null);
+    }
+
+    public static void closeOpenRegistry() {
+        if (openRegId != null) {
+            TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
+            if (openRegistry != null) {
+                openRegistry.closeRegistry();
+                SubRegistryCloseEvent event = new SubRegistryCloseEvent(openRegId);
+                TechAPI.INSTANCE.getServer().getPluginManager().callEvent(event);
+            }
+        }
     }
 
 

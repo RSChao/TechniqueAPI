@@ -1,6 +1,9 @@
 package com.rschao.plugins.techniqueAPI.tech.register;
 
+import com.rschao.plugins.techniqueAPI.TechAPI;
 import com.rschao.plugins.techniqueAPI.tech.Technique;
+import com.rschao.plugins.techniqueAPI.tech.register.event.SubRegistryCloseEvent;
+import com.rschao.plugins.techniqueAPI.tech.register.event.SubRegistryOpenEvent;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -151,17 +154,23 @@ public class TechniqueSubRegistry {
     /**
      * Opens the registry for the current sub-registry.
      * This method sets the open registry ID in the TechRegistry to the current sub-registry's ID.
+     * Calls a SubRegistryOpenEvent to notify listeners that the registry has been opened.
      */
     public void openRegistry() {
         TechRegistry.setOpenRegId(regId);
+        SubRegistryOpenEvent event = new SubRegistryOpenEvent(regId);
+        TechAPI.INSTANCE.getServer().getPluginManager().callEvent(event);
     }
     /**
      * Closes the registry for the current sub-registry.
      * This method clears the open registry ID in the TechRegistry if it matches the current sub-registry's ID.
+     * Calls a SubRegistryCloseEvent to notify listeners that the registry has been closed.
      */
     public void closeRegistry() {
         if(TechRegistry.getOpenRegId() != null && TechRegistry.getOpenRegId().equals(regId)) {
             TechRegistry.setOpenRegId(null);
+            SubRegistryCloseEvent event = new SubRegistryCloseEvent(regId);
+            TechAPI.INSTANCE.getServer().getPluginManager().callEvent(event);
         }
     }
 }
