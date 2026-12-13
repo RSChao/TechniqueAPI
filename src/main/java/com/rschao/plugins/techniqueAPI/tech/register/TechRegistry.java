@@ -1,10 +1,6 @@
 package com.rschao.plugins.techniqueAPI.tech.register;
 
-import java.io.PrintWriter;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.logging.Logger;
 
 import com.rschao.plugins.techniqueAPI.TechAPI;
@@ -13,6 +9,7 @@ import org.bukkit.entity.Player;
 import org.jspecify.annotations.Nullable;
 
 public class TechRegistry {
+    private static final String DEFAULT_REGISTRY_ID = "default";
     private static final Map<String, List<Technique>> fruitTechniques = new HashMap<>();
     private static final List<TechniqueSubRegistry> subRegistries = new ArrayList<>();
     private static String openRegId;
@@ -28,16 +25,16 @@ public class TechRegistry {
             throw new IllegalStateException(
                     "No TechniqueSubRegistry is currently open!"
             );
-        } else if (!openRegId.equalsIgnoreCase("default")) {
+        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             openRegistry.registerTechnique(fruitId, technique);
         }
 
         List<Technique> techniques = fruitTechniques.get(fruitId);
-        if (techniques != null) {
-            if(techniques.contains(technique)) return;
-        }
+        if (techniques != null && techniques.contains(technique)) return;
         fruitTechniques.computeIfAbsent(fruitId, k -> new ArrayList<>()).add(technique);
-        LogTechnique(technique, true);
+        if(openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
+            logTechnique(technique, true);
+        }
     }
     /**
      * Retrieves all normal techniques (non-ultimate) for a specific fruit.
@@ -50,7 +47,7 @@ public class TechRegistry {
             throw new IllegalStateException(
                     "No TechniqueSubRegistry is currently open!"
             );
-        } else if (!openRegId.equalsIgnoreCase("default")) {
+        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             return openRegistry.getNormalTechniques(fruitId);
         }
         return fruitTechniques.getOrDefault(fruitId, List.of())
@@ -68,7 +65,7 @@ public class TechRegistry {
             throw new IllegalStateException(
                     "No TechniqueSubRegistry is currently open!"
             );
-        } else if (!openRegId.equalsIgnoreCase("default")) {
+        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             return openRegistry.getUltimateTechniques(fruitId);
         }
         return fruitTechniques.getOrDefault(fruitId, List.of())
@@ -86,7 +83,7 @@ public class TechRegistry {
             throw new IllegalStateException(
                     "No TechniqueSubRegistry is currently open!"
             );
-        } else if (!openRegId.equalsIgnoreCase("default")) {
+        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             return openRegistry.getAllTechniques(fruitId);
         }
         return fruitTechniques.getOrDefault(fruitId, List.of());
@@ -103,7 +100,7 @@ public class TechRegistry {
             throw new IllegalStateException(
                     "No TechniqueSubRegistry is currently open!"
             );
-        } else if (!openRegId.equalsIgnoreCase("default")) {
+        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             openRegistry.unregisterTechnique(fruitId, technique);
         }
         List<Technique> techniques = fruitTechniques.get(fruitId);
@@ -111,7 +108,9 @@ public class TechRegistry {
             techniques.remove(technique);
             if (techniques.isEmpty()) {
                 fruitTechniques.remove(fruitId);
-                LogTechnique(technique, false);
+                if(openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
+                    logTechnique(technique, true);
+                }
             }
         }
     }
@@ -163,7 +162,7 @@ public class TechRegistry {
         return null;
     }
 
-    protected static void LogTechnique(Technique t, boolean isRegistering){
+    protected static void logTechnique(Technique t, boolean isRegistering){
         Logger l = Logger.getLogger("TechAPI");
 
         if(isRegistering) l.info("Registered Technique: " + t.getDisplayName() + " (ID: " + t.getId() + ", Ultimate: " + t.getMeta().isUltimate() + ")");
@@ -175,15 +174,22 @@ public class TechRegistry {
      */
     public static void summarizeTechniques(){
         Logger l = Logger.getLogger("TechAPI");
+        int amnt = 0;
+
         l.info("=== Technique Summary ===");
-        for(String fruitId : fruitTechniques.keySet()){
-            l.info("ID: " + fruitId);
-            l.info("    Techniques: " + fruitTechniques.get(fruitId).size());
-            l.info("    Non-Ultis: " + getNormalTechniques(fruitId).size());
-            l.info("    Ultis: " + getUltimateTechniques(fruitId).size());
+        for(TechniqueSubRegistry sr : subRegistries){
+            amnt+= sr.getRegisteredGroupIds().size();
+            for(String fruitId : sr.getRegisteredGroupIds()){
+                l.info("ID: " + fruitId);
+                l.info("    Techniques: " + sr.getAllTechniques(fruitId).size());
+                for (String string : Arrays.asList("    Non-Ultis: " + sr.getNormalTechniques(fruitId).size(),
+                "    Ultis: " + sr.getUltimateTechniques(fruitId).size())) {
+                    l.info(string);
+                }
+            }
         }
         l.info("=== End of Summary ===");
-        l.info("Total Registered Groups: " + fruitTechniques.size());
+        l.info("Total Registered Groups: " + amnt);
     }
     /**
      * Summarizes the registered techniques for a specific fruit and sends the summary to a player.

@@ -8,8 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 
-import static com.rschao.plugins.techniqueAPI.tech.register.TechRegistry.LogTechnique;
-
 public class TechniqueSubRegistry {
 
     private final String regId;
@@ -55,7 +53,7 @@ public class TechniqueSubRegistry {
             if(techniques.contains(technique)) return;
         }
         this.techniques.computeIfAbsent(fruitId, k -> new ArrayList<>()).add(technique);
-        LogTechnique(technique, true);
+        TechRegistry.logTechnique(technique, true);
     }
     /**
      * Retrieves all normal techniques (non-ultimate) for a specific fruit.
@@ -96,7 +94,7 @@ public class TechniqueSubRegistry {
             techniques.remove(technique);
             if (techniques.isEmpty()) {
                 this.techniques.remove(fruitId);
-                LogTechnique(technique, false);
+                TechRegistry.logTechnique(technique, false);
             }
         }
     }
@@ -107,6 +105,13 @@ public class TechniqueSubRegistry {
      */
     public void clearAllTechniques() {
         techniques.clear();
+    }
+    /**
+     * Retrieves a list of all registered group IDs in this sub-registry.
+     * @return a list of all registered group IDs
+     */
+    public List<String> getRegisteredGroupIds() {
+        return new ArrayList<>(techniques.keySet());
     }
 
     /**
