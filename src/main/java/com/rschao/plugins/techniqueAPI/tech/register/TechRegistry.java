@@ -24,10 +24,18 @@ public class TechRegistry {
     public static void registerTechnique(String fruitId, Technique technique) {
         TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
         if (openRegistry == null) {
-            throw new IllegalStateException(
-                    "No TechniqueSubRegistry is currently open!"
-            );
-        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
+            for(TechniqueSubRegistry subReg : subRegistries){
+                if(subReg.getRegisteredGroupIds().contains(fruitId)){
+                    openRegistry = subReg;
+                    break;
+                }
+            }
+            if(openRegistry == null) {
+                throw new IllegalStateException(
+                        "No TechniqueSubRegistry is currently open!"
+                );
+            }
+        } if (openRegId == null || !openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             openRegistry.registerTechnique(fruitId, technique);
         }
 
@@ -46,10 +54,18 @@ public class TechRegistry {
     public static List<Technique> getNormalTechniques(String fruitId) {
         TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
         if (openRegistry == null) {
-            throw new IllegalStateException(
-                    "No TechniqueSubRegistry is currently open!"
-            );
-        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
+            for(TechniqueSubRegistry subReg : subRegistries){
+                if(subReg.getRegisteredGroupIds().contains(fruitId)){
+                    openRegistry = subReg;
+                    break;
+                }
+            }
+            if(openRegistry == null) {
+                throw new IllegalStateException(
+                        "No TechniqueSubRegistry is currently open!"
+                );
+            }
+        } if (openRegId != null && !openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             return openRegistry.getNormalTechniques(fruitId);
         }
         return fruitTechniques.getOrDefault(fruitId, List.of())
@@ -64,10 +80,18 @@ public class TechRegistry {
     public static List<Technique> getUltimateTechniques(String fruitId) {
         TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
         if (openRegistry == null) {
-            throw new IllegalStateException(
-                    "No TechniqueSubRegistry is currently open!"
-            );
-        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
+            for(TechniqueSubRegistry subReg : subRegistries){
+                if(subReg.getRegisteredGroupIds().contains(fruitId)){
+                    openRegistry = subReg;
+                    break;
+                }
+            }
+            if(openRegistry == null) {
+                throw new IllegalStateException(
+                        "No TechniqueSubRegistry is currently open!"
+                );
+            }
+        } if (openRegId != null && !openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             return openRegistry.getUltimateTechniques(fruitId);
         }
         return fruitTechniques.getOrDefault(fruitId, List.of())
@@ -82,10 +106,18 @@ public class TechRegistry {
     public static List<Technique> getAllTechniques(String fruitId) {
         TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
         if (openRegistry == null) {
-            throw new IllegalStateException(
-                    "No TechniqueSubRegistry is currently open!"
-            );
-        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
+            for(TechniqueSubRegistry subReg : subRegistries){
+                if(subReg.getRegisteredGroupIds().contains(fruitId)){
+                    openRegistry = subReg;
+                    break;
+                }
+            }
+            if(openRegistry == null) {
+                throw new IllegalStateException(
+                        "No TechniqueSubRegistry is currently open!"
+                );
+            }
+        } if (openRegId != null && !openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             return openRegistry.getAllTechniques(fruitId);
         }
         return fruitTechniques.getOrDefault(fruitId, List.of());
@@ -99,10 +131,18 @@ public class TechRegistry {
     public static void unregisterTechnique(String fruitId, Technique technique) {
         TechniqueSubRegistry openRegistry = getSubRegistry(openRegId);
         if (openRegistry == null) {
-            throw new IllegalStateException(
-                    "No TechniqueSubRegistry is currently open!"
-            );
-        } else if (!openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
+            for(TechniqueSubRegistry subReg : subRegistries){
+                if(subReg.getRegisteredGroupIds().contains(fruitId)){
+                    openRegistry = subReg;
+                    break;
+                }
+            }
+            if(openRegistry == null) {
+                throw new IllegalStateException(
+                        "No TechniqueSubRegistry is currently open!"
+                );
+            }
+        } if (openRegId != null && !openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
             openRegistry.unregisterTechnique(fruitId, technique);
         }
         List<Technique> techniques = fruitTechniques.get(fruitId);
@@ -110,7 +150,7 @@ public class TechRegistry {
             techniques.remove(technique);
             if (techniques.isEmpty()) {
                 fruitTechniques.remove(fruitId);
-                if(openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
+                if(openRegId != null && openRegId.equalsIgnoreCase(DEFAULT_REGISTRY_ID)) {
                     logTechnique(technique, true);
                 }
             }
