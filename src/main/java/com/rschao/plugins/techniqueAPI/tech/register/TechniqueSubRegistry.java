@@ -50,7 +50,7 @@ public class TechniqueSubRegistry {
      * @param fruitId the unique identifier of the fruit
      * @param technique the technique to be registered
      */
-    public void registerTechnique(String fruitId, Technique technique) {
+    protected void registerTechnique(String fruitId, Technique technique) {
         List<Technique> techniques = this.techniques.get(fruitId);
         if (techniques != null) {
             if(techniques.contains(technique)) return;
@@ -63,7 +63,7 @@ public class TechniqueSubRegistry {
      * @param fruitId the unique identifier of the fruit
      * @return a list of normal techniques for the specified fruit
      */
-    public List<Technique> getNormalTechniques(String fruitId) {
+    protected List<Technique> getNormalTechniques(String fruitId) {
         return techniques.getOrDefault(fruitId, List.of())
                 .stream().filter(t -> !t.getMeta().isUltimate()).toList();
     }
@@ -73,7 +73,7 @@ public class TechniqueSubRegistry {
      * @return a list of ultimate techniques for the specified fruit
      */
 
-    public List<Technique> getUltimateTechniques(String fruitId) {
+    protected List<Technique> getUltimateTechniques(String fruitId) {
         return techniques.getOrDefault(fruitId, List.of())
                 .stream().filter(t -> t.getMeta().isUltimate()).toList();
     }
@@ -82,7 +82,7 @@ public class TechniqueSubRegistry {
      * @param fruitId the unique identifier of the fruit
      * @return a list of all techniques for the specified fruit
      */
-    public List<Technique> getAllTechniques(String fruitId) {
+    protected List<Technique> getAllTechniques(String fruitId) {
         return techniques.getOrDefault(fruitId, List.of());
     }
     /**
@@ -91,7 +91,7 @@ public class TechniqueSubRegistry {
      * @param fruitId the unique identifier of the fruit
      * @param technique the technique to be unregistered
      */
-    public void unregisterTechnique(String fruitId, Technique technique) {
+    protected void unregisterTechnique(String fruitId, Technique technique) {
         List<Technique> techniques = this.techniques.get(fruitId);
         if (techniques != null) {
             techniques.remove(technique);

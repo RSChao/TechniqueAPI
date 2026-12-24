@@ -54,11 +54,18 @@ public class Commands {
             .executesPlayer((player, args) -> {
                 List<String> groupIds = TechRegistry.getRegisteredFruitIds();
                 if (groupIds.isEmpty()) {
-                    hotbarMessage.sendHotbarMessage(player, "No technique groups found.");
+                    player.sendMessage("No technique groups found.");
                 } else {
                     for(String groupId : groupIds) {
-                        hotbarMessage.sendHotbarMessage(player, "- " + groupId);
+                        player.sendMessage("- " + groupId);
                     }
                 }
+            });
+
+    public static CommandAPICommand techsInGroup = new CommandAPICommand("techsInGroup")
+            .withArguments(new StringArgument("groupId"))
+            .executesPlayer((player, args) -> {
+                String groupId = (String) args.get(0);
+                TechRegistry.summarizeGroupTechniques(player, groupId);
             });
 }

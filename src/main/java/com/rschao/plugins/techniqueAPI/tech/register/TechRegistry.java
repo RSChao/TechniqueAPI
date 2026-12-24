@@ -183,22 +183,20 @@ public class TechRegistry {
      * @return the technique with the specified ID, or null if not found
      */
     public static Technique getById(String id) {
-        for (List<Technique> techniques : fruitTechniques.values()) {
-            for (Technique technique : techniques) {
-                if (technique.getId().equals(id)) {
-                    return technique;
-                }
+        for (TechniqueSubRegistry subRegistry : subRegistries) {
+            Technique technique = subRegistry.getById(id);
+            if (technique != null) {
+                return technique;
             }
         }
         return null;
     }
 
     public static Technique getByName(String name) {
-        for (List<Technique> techniques : fruitTechniques.values()) {
-            for (Technique technique : techniques) {
-                if (technique.getDisplayName().equalsIgnoreCase(name)) {
-                    return technique;
-                }
+        for (TechniqueSubRegistry subRegistry : subRegistries) {
+            Technique technique = subRegistry.getByName(name);
+            if (technique != null) {
+                return technique;
             }
         }
         return null;
@@ -238,7 +236,7 @@ public class TechRegistry {
      * @param p the player to send the summary to
      * @param fruitId the unique identifier of the fruit
      */
-    public static void summarizeGroupTechniques(Player p, String fruitId){
+    public static void summarizeGroupTechniques(Player p, String fruitId) {
         if(!fruitTechniques.containsKey(fruitId)){
             p.sendMessage("No techniques registered for group ID: " + fruitId);
             return;
