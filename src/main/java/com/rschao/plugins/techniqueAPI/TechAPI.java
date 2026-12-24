@@ -1,11 +1,9 @@
 package com.rschao.plugins.techniqueAPI;
 
 import com.rschao.plugins.techniqueAPI.command.Commands;
-import com.rschao.plugins.techniqueAPI.event.io.IOTestEvent;
 import com.rschao.plugins.techniqueAPI.tech.register.TechRegistry;
 import com.rschao.plugins.techniqueAPI.tech.register.TechniqueNameManager;
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Mob;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.logging.Logger;
@@ -20,6 +18,7 @@ public final class TechAPI extends JavaPlugin {
         Commands.describeTechnique.register(INSTANCE);
         Commands.techName.register(INSTANCE);
         Commands.groupList.register(INSTANCE);
+        Commands.techsInGroup.register(INSTANCE);
         // Plugin startup logic
         LOGGER.info("TechniqueAPI enabled!");
         Bukkit.getScheduler().scheduleSyncDelayedTask(this, TechRegistry::summarizeTechniques, 20L);
